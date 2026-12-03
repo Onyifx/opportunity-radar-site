@@ -593,6 +593,7 @@ if(!reduce){
     });
   },{passive:true});
 }
+(function(){var r=new URLSearchParams(location.search).get("ref");if(r)localStorage.setItem("or_ref",r)})();
 $("#yr").textContent=new Date().getFullYear();
 render();
 })();
