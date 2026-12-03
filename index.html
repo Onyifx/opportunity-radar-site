@@ -547,7 +547,8 @@ document.querySelectorAll(".sub-form").forEach(function(f){
     var v=input.value.trim();
     if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)){input.focus();input.style.borderColor="var(--coral)";toast("Enter a valid email address");return}
     input.style.borderColor="";btn.disabled=true;btn.textContent="Opening secure checkout…";
-    setTimeout(function(){window.location.href=SUBSCRIBE_URL+"?email="+encodeURIComponent(v)},350);
+    var stored=localStorage.getItem("or_ref")||"";
+    setTimeout(function(){window.location.href=SUBSCRIBE_URL+"?email="+encodeURIComponent(v)+(stored?"&ref="+encodeURIComponent(stored):"")},350);
   });
 });
 
