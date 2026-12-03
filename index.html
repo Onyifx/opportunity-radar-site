@@ -593,7 +593,14 @@ if(!reduce){
     });
   },{passive:true});
 }
-(function(){var r=new URLSearchParams(location.search).get("ref");if(r)localStorage.setItem("or_ref",r)})();
+(function(){
+  var r=new URLSearchParams(location.search).get("ref");
+  if(r){
+    localStorage.setItem("or_ref",r);
+    var chip=document.getElementById("refChip");
+    if(chip){chip.hidden=false;chip.innerHTML="<b>Referral applied</b> — your referrer earns ₦2,500 when you subscribe";}
+  }
+})();
 $("#yr").textContent=new Date().getFullYear();
 render();
 })();
