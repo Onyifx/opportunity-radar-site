@@ -271,7 +271,7 @@ function fmtVal(d){
   return d.ngn?fmtNGN(d.ngn):"value on source page";
 }
 function daysLeft(d){if(!d.dead)return null;return Math.ceil((new Date(d.dead)-new Date())/864e5)}
-function deadBadge(d){var n=daysLeft(d);if(n==null)return'<span class="dead cool">open-ended</span>';if(n<0)return'<span class="dead cool">closed</span>';if(n<=7)return'<span class="dead hot">'+n+'d left</span>';if(n<=14)return'<span class="dead warm">'+n+'d left</span>';return'<span class="dead cool">'+n+'d left</span>'}
+function deadBadge(d){var n=daysLeft(d);if(n==null)return'<span class="dead cool">deadline on source</span>';if(n<0)return'<span class="dead cool">closed</span>';if(n<=7)return'<span class="dead hot">'+n+'d left</span>';if(n<=14)return'<span class="dead warm">'+n+'d left</span>';return'<span class="dead cool">'+n+'d left</span>'}
 function filtered(){
   var q=state.q.toLowerCase();
   var list=DATA.filter(function(d){
