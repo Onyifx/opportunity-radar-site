@@ -467,7 +467,7 @@ else if(EMAIL&&TOKEN){
   fetch(API+"my-briefs?email="+encodeURIComponent(EMAIL)+"&token="+encodeURIComponent(TOKEN))
    .then(function(r){if(r.status===403||r.status===400)throw new Error("link");if(!r.ok)throw new Error("net");return r.json()})
    .then(function(j){
-     SUB=j.subscriber;DATA=(j.briefs||[]).map(function(b){return{id:b.id,cat:catOf(b.category),title:b.title,org:b.company,source:b.source,pub:(b.published||"").slice(0,10),dead:null,ngn:null,usd:null,loc:b.location,url:b.url,sum:"Delivered in your daily brief. Full notice on the source page.",sent:(b.sent_at||"").slice(0,10)}});
+     SUB=j.subscriber;DATA=(j.briefs||[]).map(function(b){return{id:b.id,cat:catOf(b.category),title:b.title,org:b.company,source:b.source,pub:(b.published||"").slice(0,10),dead:b.deadline||null,ngn:null,usd:b.value_usd_min||null,usdMin:b.value_usd_min||null,usdMax:b.value_usd_max||null,loc:b.location,url:b.url,sum:"Delivered in your daily brief. Full notice on the source page.",sent:(b.sent_at||"").slice(0,10)}});
      paintSub();render();refreshViews();
      if(!DATA.length){$("#rows").innerHTML='<div class="empty">Your archive is empty for now — the first live brief lands at 06:00 WAT. Meanwhile, explore a preview.</div>'}
    })
