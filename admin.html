@@ -381,8 +381,9 @@ function renderCredits(){
   var box=$("#credits");
   if(!CREDITS.length){box.innerHTML='<div class="empty">No referral credits yet. When a referred subscriber pays, their ₦2,500 credit lands here for you to approve.</div>';return}
   box.innerHTML=CREDITS.map(function(c,i){
-    var canApply=c.status==="earned";
-    var btn=canApply?'<button class="applyBtn" data-i="'+i+'">Apply ₦'+c.amount_ngn.toLocaleString()+'</button>':'<span class="k applied" style="padding:4px 9px">'+(c.status==="applied"?"APPLIED":"RETRY")+'</span>';
+    var canApply=c.status==="earned"||c.status==="pending_retry";
+    var lbl=c.status==="pending_retry"?"Retry":"Apply";
+    var btn=canApply?'<button class="applyBtn" data-i="'+i+'">'+lbl+' ₦'+c.amount_ngn.toLocaleString()+'</button>':'<span class="k applied" style="padding:4px 9px">APPLIED</span>';
     return '<div class="ev" style="cursor:default">'
       +'<span class="k '+creditClass(c.status)+'">'+c.status.toUpperCase()+'</span>'
       +'<span style="flex:1"><b>'+c.referrer_email+'</b><br><span style="font-size:11px;color:var(--mut)">← referred '+c.referred_email+(c.reference?' · ref '+c.reference.slice(-8):'')+'</span></span>'
@@ -393,7 +394,7 @@ function renderCredits(){
     b.addEventListener("click",function(e){
       e.stopPropagation();
       var c=CREDITS[+b.dataset.i];
-      if(!c||c.status!=="earned")return;
+      if(!c||(c.status!=="earned"&&c.status!=="pending_retry"))return;
       if(!confirm("Apply ₦"+c.amount_ngn+" credit to "+c.referrer_email+"?\n\nThis issues a real partial refund on their most recent charge."))return;
       b.disabled=true;b.textContent="Applying…";
       fetch(API,{method:"POST",headers:headers(),body:JSON.stringify({creditId:c.id})})
