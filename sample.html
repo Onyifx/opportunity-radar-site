@@ -40,6 +40,11 @@ main{padding:40px 20px 70px}
 .row h3{font-size:15.5px;font-weight:700}
 .row .meta2{font-size:12.5px;color:var(--mut2);margin-top:3px}
 .lock{font-family:var(--mono);font-size:11px;color:var(--mut2);background:var(--mist);border-radius:8px;padding:6px 10px;white-space:nowrap}
+.rightcol{display:flex;flex-direction:column;align-items:flex-end;gap:5px}
+.val{font-family:var(--mono);font-size:12.5px;font-weight:700;color:var(--ink)}
+.dl{font-family:var(--mono);font-size:10.5px;border-radius:6px;padding:2px 7px}
+.dl.hot{background:rgba(255,92,57,.14);color:#c93a1b}
+.dl.cool{background:var(--mist);color:var(--mut2)}
 .empty{border:1px dashed var(--mist);border-radius:12px;padding:34px;text-align:center;color:var(--mut2)}
 .band{margin:34px 0 0;background:linear-gradient(120deg,var(--pine),var(--ink2));color:var(--tx);border-radius:16px;padding:30px;display:flex;flex-wrap:wrap;gap:18px;align-items:center;justify-content:space-between}
 .band h2{font-size:22px;letter-spacing:-.01em}
@@ -58,6 +63,7 @@ footer a:hover{color:var(--lime)}
   .meta span{font-size:10.5px;padding:5px 10px}
   .row{grid-template-columns:1fr;gap:8px}
   .lock{justify-self:start}
+  .rightcol{align-items:flex-start}
   .band{flex-direction:column;align-items:flex-start}
   footer .wrap{flex-direction:column;gap:10px}
 }
@@ -111,6 +117,9 @@ var CATS={"Nigerian tenders":{label:"Nigerian tender",color:"#b97b00"},"NGO jobs
 var $=function(s){return document.querySelector(s)};
 function esc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}
 function fmtPub(v){var t=Date.parse(v);return t?new Date(t).toISOString().slice(0,10):String(v||"").slice(0,10)}
+function fmtNGN(n){if(n==null)return"";if(n>=1e6)return"₦"+(n/1e6).toFixed(n%1e6?1:0)+"M";return"₦"+n.toLocaleString()}
+function fmtVal(d){if(d.value_usd_max&&d.value_usd_min)return"$"+Math.round(d.value_usd_min/1000)+"k–$"+Math.round(d.value_usd_max/1000)+"k/yr";if(d.value_usd_min)return"$"+Math.round(d.value_usd_min/1000)+"k/yr";return d.value_ngn?fmtNGN(d.value_ngn):""}
+function deadBadge(dl){if(!dl)return"";var n=Math.ceil((new Date(dl)-new Date())/864e5);if(n<0)return'<span class="dl cool">closed</span>';if(n<=7)return'<span class="dl hot">'+n+'d left</span>';return'<span class="dl cool">'+n+'d left</span>'}
 fetch(API).then(function(r){if(!r.ok)throw new Error();return r.json()}).then(function(j){
   var items=j.items||[];
   $("#sweep").textContent=j.sweep?new Date(j.sweep).toLocaleString("en-GB",{timeZone:"Africa/Lagos",day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"})+" WAT":"—";
@@ -124,7 +133,7 @@ fetch(API).then(function(r){if(!r.ok)throw new Error();return r.json()}).then(fu
     return '<div class="row" style="--cat:'+c.color+'">'
       +'<span class="tag">'+esc(c.label)+'</span>'
       +'<span><h3>'+esc(d.title)+'</h3><span class="meta2">'+esc(d.source)+(d.company?" · "+esc(d.company):"")+(d.location?" · "+esc(d.location):"")+' · pub '+esc(fmtPub(d.published))+'</span></span>'
-      +'<span class="lock">🔒 link in brief</span></div>';
+      +'<span class="rightcol">'+(fmtVal(d)?'<span class="val">'+fmtVal(d)+'</span>':'')+deadBadge(d.deadline)+'<span class="lock">🔒 link in brief</span></span></div>';
   }).join("");
   var ro=new IntersectionObserver(function(es){es.forEach(function(en){if(en.isIntersecting){en.target.classList.add("in");ro.unobserve(en.target)}})},{threshold:.1});
   document.querySelectorAll(".rv").forEach(function(el){ro.observe(el)});
